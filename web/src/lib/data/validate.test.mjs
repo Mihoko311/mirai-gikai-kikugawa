@@ -33,3 +33,18 @@ test("every record has an official source URL and worded result", () => {
   }
   assert.equal(new Set(seed.bills.map((b) => b.id)).size, seed.bills.length);
 });
+
+test("sort_order is sequential within each session", () => {
+  // sort_order欠落は投入時の失敗につながるため、会期ごとに1から連番であることを保証する。
+  for (const rows of [seed.bills, seed.general_questions]) {
+    const bySession = new Map();
+    for (const r of rows) {
+      if (!bySession.has(r.session_id)) bySession.set(r.session_id, []);
+      bySession.get(r.session_id).push(r.sort_order);
+    }
+    for (const orders of bySession.values()) {
+      orders.sort((a, b) => a - b);
+      assert.deepEqual(orders, orders.map((_, i) => i + 1));
+    }
+  }
+});
